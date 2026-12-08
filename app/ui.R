@@ -287,7 +287,8 @@ fluidPage(
           "Sind die Annahmen verletzt, kann man auf nicht-parametrische Alternativen des jeweiligen t-Tests ausweichen (Crump et al., 2018)."
         ),
         tags$br(),
-        tags$img(src = "./img/Bild2.png", width = '65%'),
+        # tags$img(src = "./img/Bild2.png", width = '65%'),
+        plotOutput("dd_sigplot", width = '75%'),
         
         h4("Einstichproben t-Test" |> i18n$t()),
         i18n$t(

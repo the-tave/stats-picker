@@ -559,6 +559,103 @@ function(input, output, session) {
   
   # Deep Dive Plots ----
   library(ggridges)
+  library(patchwork)
+  
+  # New rendering of a significance plot including translatable text
+  output$dd_sigplot <- renderPlot({
+    # ---- All visible text (translate here) ---------------------------------------
+    txt <- list(
+      rejection_region = "Ablehnungsbereich"|> i18n$t(),
+      no_rejection     = "keine Ablehnung"|> i18n$t(),
+      critical_value   = "Kritischer Wert"|> i18n$t(),
+      test_statistic   = "Prüfgröße"|> i18n$t(),
+      h0_rejected      = "H0 abgelehnt"|> i18n$t(),        # H₀
+      h0_not_rejected  = "H0 nicht abgelehnt"|> i18n$t(),
+      h0               = "H0",
+      mu_eq_mu0        = "μ = μ0",     # μ = μ₀
+      x_bar            = "x̄",                   # x̄
+      alpha            = "α",                    # α
+      alpha_half       = "α/2"
+    )
+    
+    red   <- "#E31A1C"
+    green <- "#1A9641"
+    cross <- "✗"   # ✗
+    check <- "✓"   # ✓
+    
+    # ---- Plot function -------------------------------------------------------------
+    # two_sided = FALSE: left-sided test (left panel); TRUE: two-sided test (right panel)
+    test_plot <- function(two_sided = FALSE, alpha = 0.05, txt) {
+      crit  <- if (two_sided) qnorm(alpha / 2) else qnorm(alpha)  # negative critical value
+      crits <- if (two_sided) c(crit, -crit) else crit
+      ylab  <- -0.10                                              # y of the text below the axis
+      arr   <- arrow(length = unit(2, "mm"), type = "closed")
+      
+      curve <- data.frame(x = seq(-3.5, 3.5, length.out = 400))
+      curve$y <- dnorm(curve$x)
+      
+      # Test statistics shown on the axis: x position, rejected?, label position
+      stats <- if (two_sided) {
+        data.frame(x = c(-2.5, -1.0, 2.5), rej = c(TRUE, FALSE, TRUE),
+                   lx = c(-3.0, -0.8, 2.5))
+      } else {
+        data.frame(x = c(-2.5, -1.0, 1.0), rej = c(TRUE, FALSE, FALSE),
+                   lx = c(-3.0, 1.3, 1.3))
+      }
+      stats$col <- ifelse(stats$rej, red, green)
+      labs <- unique(stats[, c("lx", "rej", "col")])
+      
+      p <- ggplot() +
+        # shaded rejection areas
+        geom_area(data = subset(curve, x <= crit), aes(x, y), fill = "grey70") +
+        { if (two_sided) geom_area(data = subset(curve, x >= -crit), aes(x, y), fill = "grey70") } +
+        geom_line(data = curve, aes(x, y), linewidth = 1.2) +
+        # axes
+        annotate("segment", x = -3.8, xend = 3.8, y = 0, yend = 0, arrow = arr) +
+        annotate("segment", x = 0, xend = 0, y = 0, yend = 0.43, arrow = arr) +
+        annotate("text", x = 3.95, y = 0, label = txt$x_bar, size = 4.5) +
+        annotate("segment", x = c(stats$x, crits), xend = c(stats$x, crits),
+                 y = -0.008, yend = 0.008) +
+        # critical value(s): vertical line, rejection-region arrow, labels
+        annotate("segment", x = crits, xend = crits, y = 0, yend = 0.25) +
+        annotate("segment", x = crits, xend = sign(crits) * 3.5, y = 0.25, yend = 0.25, arrow = arr) +
+        annotate("text", x = sign(crits) * 2.6, y = 0.285, label = txt$rejection_region, size = 5) +
+        annotate("segment", x = crits, xend = crits, y = -0.065, yend = -0.015,
+                 colour = red, arrow = arr) +
+        annotate("text", x = crits, y = ylab, label = txt$critical_value, size = 5) +
+        # alpha labels with curved arrows into the shaded tail(s)
+        annotate("text", x = sign(crits) * 3.1, y = 0.17,
+                 label = if (two_sided) txt$alpha_half else txt$alpha, size = 5) +
+        lapply(crits, function(cv)
+          annotate("curve", x = sign(cv) * 2.9, xend = sign(cv) * 2.2, y = 0.15, yend = 0.04,
+                   colour = red, arrow = arr, curvature = 0.2 * sign(cv))) +
+        # centre labels
+        annotate("text", x = 0, y = 0.11, label = txt$no_rejection, size = 5) +
+        annotate("text", x = 0, y = -0.04, label = txt$mu_eq_mu0, size = 3.5) +
+        annotate("text", x = 0, y = ylab, label = txt$h0, size = 5) +
+        # test statistics: curved arrows from label to axis
+        geom_curve(data = stats, aes(x = lx, y = -0.2, xend = x, yend = -0.015, colour = col),
+                   arrow = arr, curvature = -0.25) +
+        # labels "✗/✓ Prüfgröße" and "H₀ (nicht) abgelehnt"
+        geom_text(data = labs, aes(x = lx - 0.05, y = -0.23, label = ifelse(rej, cross, check),
+                                   colour = col), hjust = 1, size = 6, fontface = "bold") +
+        geom_text(data = labs, aes(x = lx, y = -0.23, label = txt$test_statistic),
+                  hjust = 0, size = 5) +
+        geom_text(data = labs, aes(x = lx, y = -0.29,
+                                   label = ifelse(rej, txt$h0_rejected, txt$h0_not_rejected)),
+                  hjust = 0, size = 5) +
+        scale_colour_identity() +
+        coord_cartesian(xlim = c(-4, 4.2), ylim = c(-0.31, 0.43), clip = "off") +
+        theme_void()
+      p
+    }
+    
+    # ---- Draw ----------------------------------------------------------------------
+    p_one <- test_plot(two_sided = FALSE, txt = txt)
+    p_two <- test_plot(two_sided = TRUE,  txt = txt)
+    p_one + p_two
+    
+  })
   
   output$dd_sdplot <- renderPlot({
     normal <- data.frame(x = rnorm(10000, mean = 100, sd = 15),

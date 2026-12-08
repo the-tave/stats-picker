@@ -613,6 +613,35 @@
             "de": "Sind die Annahmen verletzt, kann man auf nicht-parametrische Alternativen des jeweiligen t-Tests ausweichen (Crump et al., 2018).",
             "en": "If the assumptions are violated, non-parametric alternatives to the respective t-test can be used (Crump et al., 2018)."
         },
+        
+        
+        {
+            "de": "Ablehnungsbereich",
+            "en": "rejection"
+        },
+        {
+            "de": "keine Ablehnung",
+            "en": "no rejection"
+        },
+        {
+            "de": "Kritischer Wert",
+            "en": "critical value"
+        },
+        {
+            "de": "Prüfgröße",
+            "en": "test statistic"
+        },
+        {
+            "de": "H0 abgelehnt",
+            "en": "H0 rejected"
+        },
+        {
+            "de": "H0 nicht abgelehnt",
+            "en": "H0 not rejected"
+        },
+        
+    
+        
         {
             "de": "Einstichproben t-Test",
             "en": "One-sample t-test"
