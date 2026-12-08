@@ -617,8 +617,8 @@ function(input, output, session) {
       geom_point(alpha = 0.5) +
       geom_smooth(method = "glm", formula = 'y ~ x', method.args = list(family = "binomial"), color = "#fd8d3c") +
       labs(# title = "Logistische Regression"|>i18n$t(), 
-           x = "Prädiktor (x)"|>i18n$t(), 
-           y = "Wahrscheinlichkeit (y)"|>i18n$t()) +
+           x = paste("Prädiktor"|>i18n$t(), "(x)"),
+           y = paste("Wahrscheinlichkeit"|>i18n$t(), "(y)")) +
       theme_minimal()
   })
 
@@ -704,7 +704,7 @@ output$coinPlot <- renderPlot({
     # geom_bar(aes(1:coins, vals), fill = "#fd8d3c", color = "#8C2D04", alpha = .2) +
     theme_minimal() +
     labs(x = "Häufigkeit 'Zahl'"|>i18n$t(),
-         y = "Wahrscheinlichkeit"|>i18n$t(),
+         y = i18n$t("Wahrscheinlichkeit"),
          title = "Münze"|>i18n$t()) +
     scale_x_continuous(breaks = c(1, seq(coinseqbreaks, coins, coinseqbreaks))|> unique())
 })

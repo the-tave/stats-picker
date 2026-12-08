@@ -440,8 +440,8 @@
             "en": "Frequency 'Heads'"
         },
         {
-            "de": "Wahrscheinlichkeit 'Zahl'",
-            "en": "Probability 'Heads'"
+            "de": "Wahrscheinlichkeit",
+            "en": "Probability"
         },
 
         {
@@ -862,13 +862,10 @@
             "en": "Logistic Regression"
         },
         {
-            "de": "Prädiktor (x)",
-            "en": "Predictor (x)"
+            "de": "Prädiktor",
+            "en": "Predictor"
         },
-        {
-            "de": "Wahrscheinlichkeit (y)",
-            "en": "Probability (y)"
-        },
+        
         
         
         
